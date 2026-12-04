@@ -44,7 +44,7 @@ def owner_url(db: str) -> str:
     return f"{PG}/{db}"
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def databases():
     """Migrate both databases and create the service roles (so every test runs with real least-privilege roles)."""
 

@@ -97,13 +97,13 @@ def test_notifier_can_deliver_but_not_read_results_or_change_state(two_users):
 @pytest.mark.parametrize(
     "role, db", [("monitors_svc", ID_DB), ("checker_svc", ID_DB), ("notifier_svc", ID_DB), ("identity_svc", MON_DB)]
 )
-def test_services_cannot_even_connect_to_the_other_database(role, db):
+def test_services_cannot_even_connect_to_the_other_database(databases, role, db):
     """The checker (which touches untrusted sites) cannot reach accounts, sessions or e-mail addresses."""
     with pytest.raises(psycopg.OperationalError):
         conn(role, db)
 
 
-def test_roles_are_plain_login_roles():
+def test_roles_are_plain_login_roles(databases):
     rows = q_id("select rolname, rolsuper, rolcreaterole, rolcreatedb, rolbypassrls from pg_roles where rolname like '%_svc'")
     assert {r[0] for r in rows} == {"identity_svc", "monitors_svc", "checker_svc", "notifier_svc"}
     assert all(r[1:] == (False, False, False, False) for r in rows)

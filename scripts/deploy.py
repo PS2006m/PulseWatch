@@ -17,21 +17,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def load_config(root: Path, environ) -> dict[str, str]:
+    """Deploy settings: the environment wins (CI), the git-ignored .deploy.env file fills in locally."""
+    cfg: dict[str, str] = {}
+    env_file = root / ".deploy.env"
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.startswith("#"):
+                key, value = line.split("=", 1)
+                cfg[key] = value.strip()
+    for key in ("VERCEL_ORG_ID", "MAIN_PROJECT_ID", "CHECKER_PROJECT_ID"):
+        if environ.get(key):
+            cfg[key] = environ[key]
+    return cfg
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project", choices=["main", "checker"])
     ap.add_argument("--checker-url", default="")
     ap.add_argument("--preview", action="store_true", help="deploy a preview instead of production")
     a = ap.parse_args()
-    env_file = ROOT / ".deploy.env"
-    cfg = dict(
-        line.split("=", 1)
-        for line in env_file.read_text(encoding="utf-8").splitlines()
-        if "=" in line and not line.startswith("#")
-    )
+    cfg = load_config(ROOT, os.environ)
     project_id = cfg.get(f"{a.project.upper()}_PROJECT_ID", "")
     if not cfg.get("VERCEL_ORG_ID") or not project_id:
-        raise SystemExit(f"set VERCEL_ORG_ID and {a.project.upper()}_PROJECT_ID in .deploy.env")
+        raise SystemExit(f"set VERCEL_ORG_ID and {a.project.upper()}_PROJECT_ID (environment or .deploy.env)")
     assemble = [sys.executable, "scripts/assemble.py", a.project]
     if a.checker_url:
         assemble += ["--checker-url", a.checker_url]
