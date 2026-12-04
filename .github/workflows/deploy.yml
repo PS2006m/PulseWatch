@@ -1,0 +1,43 @@
+name: Deploy
+
+# Runs on every push to main, after the full CI suite passes. One repository, two Vercel projects:
+# the checker (isolated scheduler) is deployed first, then main (web + identity + monitors + notifier).
+# Both folders are assembled by scripts/assemble.py, so Vercel's own Git integration is not used.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      MAIN_PROJECT_ID: ${{ secrets.MAIN_PROJECT_ID }}
+      CHECKER_PROJECT_ID: ${{ secrets.CHECKER_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install -e libs/pulsewatch_common
+      - run: npm install -g vercel@latest
+      - name: Deploy the checker
+        run: python scripts/deploy.py checker
+      - name: Deploy main
+        run: python scripts/deploy.py main --checker-url "${{ vars.CHECKER_URL }}"

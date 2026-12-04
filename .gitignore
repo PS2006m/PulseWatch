@@ -1,0 +1,36 @@
+# ---- secrets and local configuration: never commit ----
+.env
+.env.*
+*.env
+.deploy.env
+.vercel/
+
+# ---- documentation: only README.md is public ----
+*.md
+!README.md
+docs/
+
+# ---- python ----
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---- node ----
+node_modules/
+apps/web/dist/
+
+# ---- build output ----
+.build/
+
+# ---- editors / OS ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,80 @@
+{
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": "public",
+  "regions": [
+    "sin1"
+  ],
+  "functions": {
+    "api/identity.py": {
+      "maxDuration": 15
+    },
+    "api/monitors.py": {
+      "maxDuration": 30
+    },
+    "api/notifier.py": {
+      "maxDuration": 60
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/auth/(.*)",
+      "destination": "/api/identity"
+    },
+    {
+      "source": "/api/me",
+      "destination": "/api/identity"
+    },
+    {
+      "source": "/api/monitors/(.*)",
+      "destination": "/api/monitors"
+    },
+    {
+      "source": "/api/monitors",
+      "destination": "/api/monitors"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/monitors"
+    },
+    {
+      "source": "/internal/identity/(.*)",
+      "destination": "/api/identity"
+    },
+    {
+      "source": "/internal/monitors/(.*)",
+      "destination": "/api/monitors"
+    },
+    {
+      "source": "/internal/notifier/(.*)",
+      "destination": "/api/notifier"
+    },
+    {
+      "source": "/api/cron/tick",
+      "destination": "__CHECKER_URL__/api/cron/tick"
+    },
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

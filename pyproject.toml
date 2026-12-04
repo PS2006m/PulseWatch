@@ -1,0 +1,34 @@
+[project]
+name = "pulsewatch"
+version = "1.0.0"
+description = "Uptime monitor built as independently deployable services"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["libs", "services", "tests"]
+addopts = "--import-mode=importlib"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+extend-exclude = ["db/*/migrations/versions", ".build", ".venv", "apps"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = [
+  "S101",  # assert is how tests are written
+  "S608",  # the few f-string SQL helpers only interpolate fixed column names (see tests/testkit.py)
+  "B008",  # FastAPI Depends() in defaults is the framework's pattern
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S104", "S105", "S106", "S110", "S311", "S603", "S607", "E501"]
+"tests/**" = ["S105", "S106", "S603", "S607", "E501"]
+"conftest.py" = ["S105", "S106", "S603", "S607", "E402"]
+"testkit.py" = ["S105", "S106", "S608", "E402"]
+"scripts/**" = ["S603", "S607", "S105", "S106"]
+"db/**" = ["S608"]
+"libs/**/netguard.py" = ["S104"]
